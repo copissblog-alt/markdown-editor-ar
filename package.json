@@ -1,0 +1,8 @@
+{
+  "name": "markdown-editor-ar",
+  "version": "1.0.0",
+  "description": "محرر Markdown عربي في المتصفح بمحلل مكتوب من الصفر، بلا اعتماديات",
+  "main": "md.js",
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}

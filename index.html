@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محرر Markdown عربي</title>
+<style>
+:root{--bg:#f7f7f5;--panel:#fff;--ink:#1c1c1c;--muted:#6b6b6b;--line:#e4e2dd;--accent:#0f766e;--code:#f1efea;--sel:#ccfbf1}
+:root[data-theme=dark]{--bg:#121416;--panel:#1a1d21;--ink:#e7e5e1;--muted:#9a9a9a;--line:#2b2f35;--accent:#2dd4bf;--code:#23272d;--sel:#134e4a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121416;--panel:#1a1d21;--ink:#e7e5e1;--muted:#9a9a9a;--line:#2b2f35;--accent:#2dd4bf;--code:#23272d;--sel:#134e4a}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 0 0 10px;white-space:nowrap}
+.tools{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:4px 10px;cursor:pointer;min-width:34px}
+button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}
+button.on{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.sep{width:1px;background:var(--line);margin:0 4px}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+main.edit-only{grid-template-columns:1fr}main.edit-only #preview-wrap{display:none}
+main.preview-only{grid-template-columns:1fr}main.preview-only #editor{display:none}
+#editor{width:100%;height:100%;resize:none;border:0;border-left:1px solid var(--line);padding:22px 26px;background:var(--panel);color:var(--ink);font:16px/1.9 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;outline:none;tab-size:4}
+#editor::selection{background:var(--sel)}
+#preview-wrap{overflow:auto;display:flex}
+#toc{width:220px;flex:none;border-left:1px solid var(--line);padding:18px 14px;font-size:14px;overflow:auto;display:none}
+#toc.show{display:block}#toc a{display:block;color:var(--muted);text-decoration:none;padding:2px 0}#toc a:hover{color:var(--accent)}
+#toc .l2{padding-right:12px}#toc .l3{padding-right:24px;font-size:13px}
+#preview{flex:1;padding:22px 34px 60px;max-width:820px;margin:0 auto;min-width:0}
+footer{display:flex;gap:16px;padding:5px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:var(--panel)}
+footer .saved{margin-right:auto}
+/* المعاينة */
+.md h1,.md h2,.md h3{line-height:1.35;margin:1.4em 0 .5em}.md h1{font-size:1.9em}.md h2{font-size:1.45em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+.md a{color:var(--accent)}.md img{max-width:100%;border-radius:8px}
+.md code{background:var(--code);padding:.1em .35em;border-radius:5px;font:.9em ui-monospace,Consolas,monospace;unicode-bidi:isolate}
+.md pre{background:var(--code);padding:14px 16px;border-radius:9px;overflow:auto;text-align:left}.md pre code{background:none;padding:0}
+.md blockquote{margin:1em 0;padding:.2em 1em;border-right:4px solid var(--accent);color:var(--muted);background:var(--code);border-radius:6px}
+.md .table{overflow-x:auto}.md table{border-collapse:collapse;width:100%}.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:start}
+.md th{background:var(--code)}.md hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.md li.task{list-style:none;margin-right:-1.2em}.md ul,.md ol{padding-right:1.6em;padding-left:0}
+.md ol.ar{list-style-type:arabic-indic}
+#drop{position:fixed;inset:0;background:color-mix(in srgb,var(--accent) 18%,transparent);border:3px dashed var(--accent);display:none;place-items:center;font-size:22px;z-index:9}
+#drop.show{display:grid}
+@media (max-width:760px){main{grid-template-columns:1fr}main:not(.edit-only):not(.preview-only) #preview-wrap{display:none}#toc{display:none!important}header h1{display:none}#preview{padding:16px}#editor{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>محرر Markdown</h1>
+  <div class="tools" role="toolbar" aria-label="أدوات التنسيق">
+    <button data-cmd="h2" title="عنوان">ع</button>
+    <button data-cmd="bold" title="عريض (Ctrl+B)"><b>B</b></button>
+    <button data-cmd="italic" title="مائل (Ctrl+I)"><i>I</i></button>
+    <button data-cmd="strike" title="يتوسطه خط"><s>S</s></button>
+    <button data-cmd="link" title="رابط (Ctrl+K)">🔗</button>
+    <button data-cmd="image" title="صورة">🖼</button>
+    <button data-cmd="ul" title="قائمة">•</button>
+    <button data-cmd="ol" title="قائمة مرقمة">1.</button>
+    <button data-cmd="task" title="مهمة">☑</button>
+    <button data-cmd="quote" title="اقتباس">❝</button>
+    <button data-cmd="code" title="كود">&lt;/&gt;</button>
+    <button data-cmd="table" title="جدول">▦</button>
+    <span class="sep"></span>
+    <button id="view" title="العرض: مقسوم / محرر / معاينة">◫</button>
+    <button id="tocBtn" title="جدول المحتويات">☰</button>
+    <button id="dirBtn" title="اتجاه المحرر">⇄</button>
+    <button id="arNum" title="ترقيم بالأرقام العربية ١٢٣">١٢٣</button>
+    <button id="theme" title="الوضع الداكن">◐</button>
+    <span class="sep"></span>
+    <label class="btn" title="فتح ملف .md">فتح<input id="open" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden></label>
+    <button id="saveMd" title="تنزيل .md">حفظ .md</button>
+    <button id="exportHtml" title="تنزيل صفحة HTML مستقلة">تصدير HTML</button>
+    <button id="copyHtml" title="نسخ HTML">نسخ HTML</button>
+  </div>
+</header>
+<main id="main">
+  <textarea id="editor" dir="rtl" spellcheck="true" aria-label="المحرر" placeholder="اكتب هنا بصيغة Markdown…"></textarea>
+  <div id="preview-wrap"><nav id="toc" aria-label="جدول المحتويات"></nav><article id="preview" class="md" aria-live="polite"></article></div>
+</main>
+<footer><span id="stats"></span><span class="saved" id="saved"></span></footer>
+<div id="drop">أفلت ملف Markdown هنا</div>
+<script src="md.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ed = $('editor'), pv = $('preview'), toc = $('toc');
+  var KEY = 'md-editor-ar:v1';
+  var store = {
+    get: function (k) { try { return localStorage.getItem(KEY + ':' + k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(KEY + ':' + k, v); return true; } catch (e) { return false; } },
+  };
+  var SAMPLE = [
+    '# مرحباً بك في محرر Markdown العربي',
+    '',
+    'اكتب على اليمين وشاهد النتيجة على اليسار. كل شيء يعمل **في متصفحك**، ويُحفظ تلقائياً.',
+    '',
+    'Nginx يبدأ هذه الفقرة بكلمة إنجليزية، ومع ذلك تبقى الفقرة من اليمين لأن كل كتلة تأخذ اتجاهها من أول حرف قوي فيها.',
+    '',
+    '## ما الذي يدعمه؟',
+    '',
+    '- عناوين و**عريض** و*مائل* و~~يتوسطه خط~~ و`كود`',
+    '- [روابط](https://qeeid.com) وصور وروابط مباشرة https://qeeid.com',
+    '- [x] قوائم مهام',
+    '- [ ] جداول وكتل كود واقتباسات',
+    '',
+    '> الاقتباس يأخذ اتجاه النص الذي فيه.',
+    '',
+    '```bash',
+    'sudo apt install nginx',
+    '```',
+    '',
+    '| الأمر | الوصف |',
+    '|---|---|',
+    '| `Ctrl+B` | عريض |',
+    '| `Ctrl+K` | رابط |',
+  ].join('\n');
+
+  var timer = null, lastSaved = 0;
+  function render() {
+    var r = MD.render(ed.value);
+    pv.innerHTML = r.html;
+    if (arNum) pv.querySelectorAll('ol').forEach(function (o) { o.classList.add('ar'); });
+    toc.innerHTML = r.toc.filter(function (t) { return t.level <= 3; }).map(function (t) {
+      return '<a class="l' + t.level + '" href="#' + encodeURIComponent(t.id) + '">' + MD.escape(t.text) + '</a>';
+    }).join('') || '<span style="color:var(--muted)">لا عناوين بعد</span>';
+    var s = MD.stats(ed.value);
+    $('stats').textContent = s.words.toLocaleString('ar') + ' كلمة · ' + s.chars.toLocaleString('ar') + ' حرف · ' + s.minutes.toLocaleString('ar') + ' دقيقة قراءة';
+  }
+  function changed() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      render();
+      if (store.set('doc', ed.value)) { lastSaved = Date.now(); $('saved').textContent = 'حُفظ تلقائياً'; }
+      else $('saved').textContent = 'تعذر الحفظ التلقائي في هذا المتصفح';
+    }, 120);
+  }
+
+  // ---- أدوات التنسيق ----
+  function wrap(before, after, placeholder) {
+    var a = ed.selectionStart, b = ed.selectionEnd, sel = ed.value.slice(a, b) || placeholder;
+    ed.setRangeText(before + sel + after, a, b, 'end');
+    ed.setSelectionRange(a + before.length, a + before.length + sel.length);
+    ed.focus(); changed();
+  }
+  function prefixLines(fn) {
+    var v = ed.value, a = v.lastIndexOf('\n', ed.selectionStart - 1) + 1, b = v.indexOf('\n', ed.selectionEnd);
+    if (b === -1) b = v.length;
+    var lines = v.slice(a, b).split('\n').map(fn);
+    ed.setRangeText(lines.join('\n'), a, b, 'select');
+    ed.focus(); changed();
+  }
+  var CMDS = {
+    h2: function () { prefixLines(function (l) { return /^#{1,6} /.test(l) ? l.replace(/^#{1,6} /, '') : '## ' + l; }); },
+    bold: function () { wrap('**', '**', 'نص عريض'); },
+    italic: function () { wrap('*', '*', 'نص مائل'); },
+    strike: function () { wrap('~~', '~~', 'نص'); },
+    link: function () {
+      var url = prompt('الرابط:', 'https://');
+      if (url) wrap('[', '](' + url.trim() + ')', 'نص الرابط');
+    },
+    image: function () {
+      var url = prompt('رابط الصورة:', 'https://');
+      if (url) wrap('![', '](' + url.trim() + ')', 'وصف الصورة');
+    },
+    ul: function () { prefixLines(function (l) { return '- ' + l; }); },
+    ol: function () { var n = 0; prefixLines(function (l) { return (++n) + '. ' + l; }); },
+    task: function () { prefixLines(function (l) { return '- [ ] ' + l; }); },
+    quote: function () { prefixLines(function (l) { return '> ' + l; }); },
+    code: function () {
+      var sel = ed.value.slice(ed.selectionStart, ed.selectionEnd);
+      if (sel.indexOf('\n') !== -1 || !sel) wrap('\n```\n', '\n```\n', 'الكود هنا');
+      else wrap('`', '`', 'كود');
+    },
+    table: function () { wrap('\n| العمود 1 | العمود 2 |\n|---|---|\n| ', ' | خلية |\n', 'خلية'); },
+  };
+  document.querySelectorAll('[data-cmd]').forEach(function (b) { b.addEventListener('click', function () { CMDS[b.dataset.cmd](); }); });
+
+  ed.addEventListener('input', changed);
+  ed.addEventListener('keydown', function (e) {
+    var k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      // على لوحة المفاتيح العربية: B = لا، I = ه، K = ن
+      var map = { b: 'bold', 'لا': 'bold', i: 'italic', 'ه': 'italic', k: 'link', 'ن': 'link' };
+      var cmd = map[k] || (e.code === 'KeyB' ? 'bold' : e.code === 'KeyI' ? 'italic' : e.code === 'KeyK' ? 'link' : null);
+      if (cmd) { e.preventDefault(); CMDS[cmd](); return; }
+      if (k === 's' || e.code === 'KeyS') { e.preventDefault(); download('.md'); return; }
+    }
+    if (e.key === 'Tab') { e.preventDefault(); ed.setRangeText('    ', ed.selectionStart, ed.selectionEnd, 'end'); changed(); }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      // متابعة القائمة تلقائياً، وسطر فارغ بعد عنصر فارغ ينهيها
+      var v = ed.value, a = v.lastIndexOf('\n', ed.selectionStart - 1) + 1, line = v.slice(a, ed.selectionStart);
+      var m = /^(\s*)([-*+] \[[ xX]\] |[-*+] |(\d+)([.)]) |> )(.*)$/.exec(line);
+      if (m) {
+        e.preventDefault();
+        if (!m[5].trim()) { ed.setRangeText('\n', a, ed.selectionStart, 'end'); changed(); return; }
+        var next = m[3] ? (+m[3] + 1) + m[4] + ' ' : m[2].replace(/\[[xX]\]/, '[ ]');
+        ed.setRangeText('\n' + m[1] + next, ed.selectionStart, ed.selectionEnd, 'end'); changed();
+      }
+    }
+  });
+
+  // ---- العرض ----
+  var views = ['', 'edit-only', 'preview-only'], vi = 0;
+  $('view').addEventListener('click', function () {
+    $('main').classList.remove(views[vi]); vi = (vi + 1) % 3; if (views[vi]) $('main').classList.add(views[vi]);
+    store.set('view', vi);
+  });
+  $('tocBtn').addEventListener('click', function () { var on = toc.classList.toggle('show'); this.classList.toggle('on', on); store.set('toc', on ? 1 : 0); });
+  $('dirBtn').addEventListener('click', function () { ed.dir = ed.dir === 'rtl' ? 'ltr' : 'rtl'; store.set('dir', ed.dir); });
+  var arNum = false;
+  $('arNum').addEventListener('click', function () { arNum = !arNum; this.classList.toggle('on', arNum); store.set('arnum', arNum ? 1 : 0); render(); });
+  $('theme').addEventListener('click', function () {
+    var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', document.documentElement.dataset.theme);
+  });
+
+  // ---- الملفات ----
+  function title() { var m = /^#\s+(.+)$/m.exec(ed.value); return m ? m[1].trim() : 'مستند'; }
+  function fileName(ext) { return (title().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '-').slice(0, 60) || 'document') + ext; }
+  function page() {
+    var css = Array.prototype.map.call(document.styleSheets[0].cssRules, function (r) { return r.cssText; })
+      .filter(function (t) { return /^(:root|\.md|body)/.test(t) || t.indexOf('prefers-color-scheme') !== -1; }).join('\n');
+    return '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>' +
+      MD.escape(title()) + '</title>\n<style>\n' + css + '\nbody{display:block;max-width:820px;margin:0 auto;padding:24px 18px}\n</style>\n</head>\n<body>\n<article class="md">\n' +
+      pv.innerHTML + '\n</article>\n</body>\n</html>\n';
+  }
+  function download(ext) {
+    var data = ext === '.md' ? ed.value : page();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type: ext === '.md' ? 'text/markdown;charset=utf-8' : 'text/html;charset=utf-8' }));
+    a.download = fileName(ext); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  $('saveMd').addEventListener('click', function () { download('.md'); });
+  $('exportHtml').addEventListener('click', function () { download('.html'); });
+  $('copyHtml').addEventListener('click', function () {
+    var b = this, t = b.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(pv.innerHTML) : Promise.reject()).then(function () { b.textContent = 'نُسخ ✓'; }, function () { b.textContent = 'تعذر النسخ'; })
+      .then(function () { setTimeout(function () { b.textContent = t; }, 1500); });
+  });
+  function load(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { alert('الملف أكبر من 5 MB'); return; }
+    var r = new FileReader();
+    r.onload = function () { ed.value = r.result; changed(); };
+    r.readAsText(file, 'utf-8');
+  }
+  $('open').addEventListener('change', function () { load(this.files[0]); this.value = ''; });
+  var drop = $('drop'), depth = 0;
+  addEventListener('dragenter', function (e) { if (e.dataTransfer.types.indexOf('Files') !== -1) { depth++; drop.classList.add('show'); } });
+  addEventListener('dragleave', function () { if (--depth <= 0) { depth = 0; drop.classList.remove('show'); } });
+  addEventListener('dragover', function (e) { e.preventDefault(); });
+  addEventListener('drop', function (e) { e.preventDefault(); depth = 0; drop.classList.remove('show'); load(e.dataTransfer.files[0]); });
+
+  // ---- تمرير متزامن تقريبي ----
+  ed.addEventListener('scroll', function () {
+    var w = $('preview-wrap'), f = ed.scrollTop / Math.max(1, ed.scrollHeight - ed.clientHeight);
+    w.scrollTop = f * (w.scrollHeight - w.clientHeight);
+  });
+
+  // ---- البداية ----
+  var saved = store.get('doc');
+  ed.value = saved !== null ? saved : SAMPLE;
+  var th = store.get('theme'); if (th) document.documentElement.dataset.theme = th;
+  if (store.get('dir') === 'ltr') ed.dir = 'ltr';
+  if (store.get('toc') === '1') { toc.classList.add('show'); $('tocBtn').classList.add('on'); }
+  if (store.get('arnum') === '1') { arNum = true; $('arNum').classList.add('on'); }
+  vi = +store.get('view') || 0; if (views[vi]) $('main').classList.add(views[vi]);
+  render();
+  addEventListener('beforeunload', function () { store.set('doc', ed.value); });
+})();
+</script>
+</body>
+</html>
